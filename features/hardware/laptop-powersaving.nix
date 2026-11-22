@@ -17,6 +17,9 @@ in {
         battery = {
           governor = "powersave";
           turbo = "auto";
+          enable_thresholds = true;
+          start_threshold = 20;
+          stop_threshold = 85;
         };
         charger = {
           governor = "performance";
