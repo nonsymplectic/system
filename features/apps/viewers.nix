@@ -34,6 +34,12 @@ in {
       description = "Include ranger file viewer";
     };
 
+    nom = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Include nom feed viewer";
+    };
+
     defaultPdfViewer = lib.mkOption {
       type = lib.types.enum [
         "zathura"
@@ -90,6 +96,7 @@ in {
             sub-pos = 0;
           };
         };
+
         programs.freetube = {
           enable = cfg.freetube;
           package = pkgsUnstable.freetube;
@@ -129,6 +136,28 @@ in {
         # File viewers
         programs.ranger.enable = cfg.ranger;
         programs.bash.shellAliases = lib.mkIf (cfg.ranger) {ra = "ranger";};
+
+        # Feed viewers
+        programs.nom = {
+          enable = cfg.nom;
+          settings = {
+            feeds = [
+              {
+                name = "AI Paper Digest";
+                url = "https://amarcu.github.io/ai-paper-digest/feed.xml";
+              }
+              {
+                name = "ArXiv AI";
+                url = "https://rss.arxiv.org/rss/cs.LG+stat.ML+cs.AI+cs.CL";
+              }
+              {
+                name = "ArXiv Stats";
+                url = "https://rss.arxiv.org/rss/math.PR+math.FA+math.ST+math.OC+math.NA";
+              }
+            ];
+          };
+        };
+
         # Image viewers
         programs.imv.enable = true;
 
