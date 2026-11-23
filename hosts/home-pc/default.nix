@@ -69,6 +69,7 @@
 
   # Gaming
   features.steam.enable = true;
+  features.minecraft.enable = true;
 
   # Enable hardware features
   features.nvidia.enable = true;
