@@ -13,6 +13,17 @@
     printf '\033]0;epr - %s\007' "$(basename "$file")"
     exec ${pkgs.epr}/bin/epr "$file"
   '';
+
+  arXiv-viewer = pkgs.writeShellScript "arXiv-viewer" ''
+    slug=''${1##*/}
+    slug=''${slug%.pdf}
+    dest="/tmp/arXiv_$slug.pdf"
+
+    ${pkgs.wget}/bin/wget --user-agent=Lynx \
+      -O "$dest" "https://arxiv.org/pdf/$slug.pdf"
+
+    exec ${pkgs.zathura}/bin/zathura "$dest"
+  '';
 in {
   options.features.viewers = {
     enable = lib.mkEnableOption "Media viewer applications";
@@ -141,6 +152,12 @@ in {
         programs.nom = {
           enable = cfg.nom;
           settings = {
+            openers = [
+              {
+                regex = "arxiv";
+                cmd = "${arXiv-viewer} %s";
+              }
+            ];
             feeds = [
               {
                 name = "AI Paper Digest";
