@@ -152,6 +152,7 @@ in {
         programs.nom = {
           enable = cfg.nom;
           settings = {
+            showread = false;
             openers = [
               {
                 regex = "arxiv";
@@ -168,8 +169,12 @@ in {
                 url = "https://rss.arxiv.org/rss/cs.LG+stat.ML+cs.AI+cs.CL";
               }
               {
-                name = "ArXiv Stats";
+                name = "ArXiv Math";
                 url = "https://rss.arxiv.org/rss/math.PR+math.FA+math.ST+math.OC+math.NA";
+              }
+              {
+                name = "陶哲轩 Blog";
+                url = "https://terrytao.wordpress.com/feed/";
               }
             ];
           };
