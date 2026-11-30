@@ -35,13 +35,21 @@ in {
       default = true;
       description = "Enable rtorrent p2p";
     };
+
+    yt-dlp = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Enable yt-dlp download tool";
+    };
   };
 
   config = lib.mkIf cfg.enable {
     home-manager.sharedModules = [
       {
         home.packages =
-          lib.optionals cfg.anydesk [pkgs.anydesk] ++ lib.optionals cfg.rtorrent [pkgsUnstable.rtorrent];
+          lib.optionals cfg.anydesk [pkgs.anydesk]
+          ++ lib.optionals cfg.rtorrent [pkgsUnstable.rtorrent]
+          ++ lib.optionals cfg.yt-dlp [pkgsUnstable.yt-dlp];
       }
     ];
     services.udisks2.enable = cfg.udisks;
