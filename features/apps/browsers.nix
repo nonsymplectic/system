@@ -49,7 +49,7 @@ in {
 
         # ---------- qutebrowser ----------
         programs.qutebrowser = {
-          enable = false;
+          enable = true;
           package = pkgsUnstable.qutebrowser;
           settings = {
             fonts.default_size = "${toString ui.font.size}pt";
