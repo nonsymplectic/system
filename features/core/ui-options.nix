@@ -183,7 +183,7 @@ in {
       # Semantic roles (still ANSI-derived).
       primary = mkOption {
         type = types.str;
-        default = ansi.green;
+        default = ansi.blue;
         description = "Primary/accent color (hex).";
       };
       secondary = mkOption {
@@ -203,7 +203,7 @@ in {
       };
       focus = mkOption {
         type = types.str;
-        default = ansi.green;
+        default = ansi.blue;
         description = "Focus/active indicator color (hex).";
       };
       error = mkOption {

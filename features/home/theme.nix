@@ -3,11 +3,11 @@
     enable = true;
     autoEnable = true;
     flavor = "mocha";
-    accent = "green";
+    accent = "blue";
 
     cursors = {
       enable = false;
-      accent = "green";
+      accent = "blue";
     };
 
     sway.enable = false;
