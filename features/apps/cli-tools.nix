@@ -20,7 +20,13 @@ in {
     utilities = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Enable general utilities (fastfetch, claude-code)";
+      description = "Enable general utilities";
+    };
+
+    ai = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Enable ai utilities";
     };
 
     audio = lib.mkOption {
@@ -43,7 +49,10 @@ in {
           ])
           ++ (lib.optionals cfg.utilities [
             pkgs.fastfetch
+          ])
+          ++ (lib.optionals cfg.utilities [
             pkgs.claude-code
+            pkgs.codex
           ])
           ++ (lib.optionals cfg.audio [
             pkgs.wiremix
