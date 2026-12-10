@@ -62,8 +62,9 @@ in {
 
   config = lib.mkIf cfg.enable {
     # NixOS system-level configuration
-    services.displayManager.sessionPackages = [pkgs.sway];
-    security.pam.services.swaylock = {};
+    #    services.displayManager.sessionPackages = [pkgs.sway];
+    #    security.pam.services.swaylock = {};
+    security.polkit.enable = true;
 
     # XDG portal for screen sharing, etc.
     xdg.portal = {

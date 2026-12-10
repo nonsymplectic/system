@@ -23,7 +23,6 @@
     ../features/system/agenix.nix
     ../features/system/borgbackup.nix
     ../features/system/theme.nix
-
     # Desktop features
     ../features/desktop/sway
     ../features/desktop/waybar.nix
