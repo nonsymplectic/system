@@ -176,6 +176,10 @@ in {
                 name = "陶哲轩 Blog";
                 url = "https://terrytao.wordpress.com/feed/";
               }
+              {
+                name = "HN Front Page";
+                url = "https://hnrss.org/frontpage";
+              }
             ];
           };
         };
