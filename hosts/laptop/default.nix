@@ -17,11 +17,14 @@
 
   # sway keymap
   features.sway.extraConfig = ''
-    input type:keyboard {
+    input 1:1:AT_Translated_Set_2_keyboard {
       xkb_layout de
       xkb_options caps:swapescape
     }
   '';
+
+  #set tex_shura keymap for sway
+  features.tex_shura.enable = true;
 
   # Feature configuration
   my.ui.font.size = 23;

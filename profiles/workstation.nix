@@ -39,6 +39,7 @@
     ../features/hardware/bluetooth.nix
     ../features/hardware/laptop-powersaving.nix
     ../features/hardware/virtualization.nix
+    ../features/hardware/tex_shura.nix
 
     # App features
     ../features/apps/browsers.nix
