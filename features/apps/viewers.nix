@@ -24,6 +24,37 @@
 
     exec ${pkgs.zathura}/bin/zathura "$dest"
   '';
+
+  newsboat-opener = pkgs.writeShellScript "newsboat-opener" ''
+    url="$1"
+    case "$url" in
+      *arxiv*) exec ${pkgs.util-linux}/bin/setsid -f ${arXiv-viewer} "$url" ;;
+      *) exec ${pkgs.util-linux}/bin/setsid -f ${pkgs.xdg-utils}/bin/xdg-open "$url" ;;
+    esac
+  '';
+
+  feeds = [
+    {
+      name = "AI Paper Digest";
+      url = "https://amarcu.github.io/ai-paper-digest/feed.xml";
+    }
+    {
+      name = "ArXiv AI";
+      url = "https://rss.arxiv.org/rss/cs.LG+stat.ML+cs.AI+cs.CL";
+    }
+    {
+      name = "ArXiv Math";
+      url = "https://rss.arxiv.org/rss/math.PR+math.FA+math.ST+math.OC+math.NA";
+    }
+    {
+      name = "陶哲轩 Blog";
+      url = "https://terrytao.wordpress.com/feed/";
+    }
+    {
+      name = "HN Front Page";
+      url = "https://hnrss.org/frontpage";
+    }
+  ];
 in {
   options.features.viewers = {
     enable = lib.mkEnableOption "Media viewer applications";
@@ -45,10 +76,10 @@ in {
       description = "Include ranger file viewer";
     };
 
-    nom = lib.mkOption {
+    newsboat = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Include nom feed viewer";
+      description = "Include newsboat feed reader";
     };
 
     defaultPdfViewer = lib.mkOption {
@@ -149,39 +180,47 @@ in {
         programs.bash.shellAliases = lib.mkIf (cfg.ranger) {ra = "ranger";};
 
         # Feed viewers
-        programs.nom = {
-          enable = cfg.nom;
-          settings = {
-            showread = false;
-            openers = [
-              {
-                regex = "arxiv";
-                cmd = "${arXiv-viewer} %s";
-              }
-            ];
-            feeds = [
-              {
-                name = "AI Paper Digest";
-                url = "https://amarcu.github.io/ai-paper-digest/feed.xml";
-              }
-              {
-                name = "ArXiv AI";
-                url = "https://rss.arxiv.org/rss/cs.LG+stat.ML+cs.AI+cs.CL";
-              }
-              {
-                name = "ArXiv Math";
-                url = "https://rss.arxiv.org/rss/math.PR+math.FA+math.ST+math.OC+math.NA";
-              }
-              {
-                name = "陶哲轩 Blog";
-                url = "https://terrytao.wordpress.com/feed/";
-              }
-              {
-                name = "HN Front Page";
-                url = "https://hnrss.org/frontpage";
-              }
-            ];
-          };
+        programs.newsboat = {
+          enable = cfg.newsboat;
+          urls =
+            map (f: {
+              inherit (f) url;
+              tags = [f.name];
+              title = f.name;
+            })
+            feeds;
+          browser = "${newsboat-opener}";
+          extraConfig = ''
+            show-read-feeds no
+            show-read-articles no
+            auto-reload yes
+            reload-time 60
+            reload-threads 4
+
+            # jk - move up/down
+            unbind-key j
+            unbind-key k
+            bind-key j down
+            bind-key k up
+
+            # hl - move in/out of feeds/articles
+            bind-key h quit
+            bind-key l open
+
+            # q quits the program
+            unbind-key q
+            bind-key q hard-quit
+
+            # g/G to go to top/bottom
+            unbind-key g
+            unbind-key G
+            bind-key g home
+            bind-key G end
+
+            # f to follow links (like qutebrowser)
+            unbind-key f
+            bind-key f goto-url
+          '';
         };
 
         # Image viewers
