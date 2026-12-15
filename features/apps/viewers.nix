@@ -8,6 +8,7 @@
   ...
 }: let
   cfg = config.features.viewers;
+  ui = config.my.ui;
   epr-launcher = pkgs.writeShellScript "epr-launcher" ''
     file="$1"
     printf '\033]0;epr - %s\007' "$(basename "$file")"
@@ -117,7 +118,12 @@ in {
         home.packages = with pkgs; [vlc epr];
 
         # Document viewer
-        programs.zathura.enable = true;
+        programs.zathura = {
+          enable = true;
+          options = {
+            font = "monospace normal ${toString ui.font.size}";
+          };
+        };
 
         # epr epub reader needs its own .desktop entry
         xdg.desktopEntries.epr = {
