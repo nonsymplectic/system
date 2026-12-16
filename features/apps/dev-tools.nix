@@ -31,6 +31,9 @@
     foot --title="lazygit" --working-directory="$dir" lazygit 2>/dev/null &
     pids+=("$!")
 
+    foot --title="ranger" --working-directory="$dir" ranger 2>/dev/null &
+    pids+=("$!")
+
     wait
   '';
 in {
