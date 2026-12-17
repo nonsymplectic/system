@@ -8,33 +8,36 @@
   cfg = config.features.dev-tools;
 
   devenvCmd = pkgs.writeShellScriptBin "dev-env" ''
-    set -euo pipefail
+        set -euo pipefail
 
-    dir="$PWD"
-    pids=()
+        dir="$PWD"
+        pids=()
 
-    cleanup() {
-      local pid
-      for pid in "''${pids[@]}"; do
-        kill "$pid" 2>/dev/null || true
-      done
-    }
+        cleanup() {
+          local pid
+          for pid in "''${pids[@]}"; do
+            kill "$pid" 2>/dev/null || true
+          done
+        }
 
-    trap cleanup HUP INT TERM EXIT
+        trap cleanup HUP INT TERM EXIT
 
-    foot --title="nvim"    --working-directory="$dir" nvim . 2>/dev/null &
-    pids+=("$!")
+    #    foot --title="nvim"    --working-directory="$dir" nvim . 2>/dev/null &
+    #    pids+=("$!")
 
-    foot --title="shell"   --working-directory="$dir" 2>/dev/null &
-    pids+=("$!")
+        foot --title="codex"   --working-directory="$dir" codex 2>/dev/null &
+        pids+=("$!")
 
-    foot --title="lazygit" --working-directory="$dir" lazygit 2>/dev/null &
-    pids+=("$!")
+        foot --title="shell"   --working-directory="$dir" 2>/dev/null &
+        pids+=("$!")
 
-    foot --title="ranger" --working-directory="$dir" ranger 2>/dev/null &
-    pids+=("$!")
+        foot --title="lazygit" --working-directory="$dir" lazygit 2>/dev/null &
+        pids+=("$!")
 
-    wait
+        foot --title="ranger" --working-directory="$dir" ranger 2>/dev/null &
+        pids+=("$!")
+
+        wait
   '';
 in {
   options.features.dev-tools = {
