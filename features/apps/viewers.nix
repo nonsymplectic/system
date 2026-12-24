@@ -55,6 +55,10 @@
       name = "HN Front Page";
       url = "https://hnrss.org/frontpage";
     }
+    {
+      name = "Nathan Lambert Blog";
+      url = "https://www.interconnects.ai/feed";
+    }
   ];
 in {
   options.features.viewers = {
