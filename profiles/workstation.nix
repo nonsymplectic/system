@@ -20,6 +20,7 @@
     ../features/system/unfree-packages.nix
     ../features/system/fonts.nix
     ../features/system/tuigreet.nix
+    ../features/system/bootvine.nix
     ../features/system/agenix.nix
     ../features/system/borgbackup.nix
     ../features/system/theme.nix
