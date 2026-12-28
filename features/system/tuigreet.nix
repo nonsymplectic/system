@@ -1,11 +1,9 @@
-{pkgs, ...}: let
-  greeting = ''
-     _      _  ____ _     ____  _       _  ____ _____    _  __ _  _      _____
-    / \__/|/ \/   _Y \ /|/  _ \/ \     / \/ ___Y__ __\  / |/ // \/ \  /|/  __/
-    | |\/||| ||  / | |_||| / \|| |     | ||    \ / \    |   / | || |\ ||| |  _
-    | |  ||| ||  \_| | ||| |-||| |_/\  | |\___ | | |    |   \ | || | \||| |_//
-    \_/  \|\_/\____|_/ \|\_/ \|\____/  \_/\____/ \_/    \_|\_\\_/\_/  \|\____\
-  '';
+{
+  lib,
+  pkgs,
+  ...
+}: let
+  greeting = "Michal ist King";
 
   # Create session files
   sessionsDir = pkgs.runCommand "greetd-sessions" {} ''
@@ -33,7 +31,15 @@ in {
     useTextGreeter = true;
     settings = {
       default_session = {
-        command = "${pkgs.tuigreet}/bin/tuigreet --time --sessions ${sessionsDir}/share/wayland-sessions --remember --greeting '${greeting}' --asterisks --asterisks-char '*'";
+        command = lib.concatStringsSep " " [
+          (lib.getExe pkgs.tuigreet)
+          "--time"
+          "--sessions ${sessionsDir}/share/wayland-sessions"
+          "--remember"
+          "--greeting ${lib.escapeShellArg greeting}"
+          "--asterisks"
+          "--asterisks-char '*'"
+        ];
         user = "greeter";
       };
     };
