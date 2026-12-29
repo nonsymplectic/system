@@ -50,7 +50,7 @@ in {
         # ---------- qutebrowser ----------
         programs.qutebrowser = {
           enable = true;
-          package = pkgsUnstable.qutebrowser;
+          package = pkgs.qutebrowser;
           settings = {
             fonts.default_size = "${toString ui.font.size}pt";
             zoom.default = "175%";
