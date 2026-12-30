@@ -10,8 +10,8 @@ in {
     enable = lib.mkEnableOption "LaTeX compilation toolchain";
 
     scheme = lib.mkOption {
-      type = lib.types.enum ["basic" "small" "medium" "full"];
-      default = "full";
+      type = lib.types.enum ["Basic" "Small" "Medium" "Full"];
+      default = "Full";
       description = "TeX Live scheme to install.";
     };
 
@@ -25,7 +25,7 @@ in {
   config = lib.mkIf cfg.enable {
     home-manager.sharedModules = [
       {
-        home.packages = [pkgs.texlive.combined."scheme-${cfg.scheme}"];
+        home.packages = [pkgs."texlive${cfg.scheme}"];
       }
     ];
 
