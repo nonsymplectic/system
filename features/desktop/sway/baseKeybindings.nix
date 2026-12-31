@@ -36,7 +36,7 @@
     volume_output="$(${pkgs.wireplumber}/bin/wpctl get-volume "$device")"
     value="$(printf '%s\n' "$volume_output" | ${pkgs.gawk}/bin/awk 'NR == 1 {print int($2 * 100)}')"
 
-    if printf '%s\n' "$volume_output" | ${pkgs.gawk}/bin/awk 'NR == 1 {exit ($3 == "[MUTED]" ? 0 : 1)}'; then
+    if [[ "$volume_output" == *"[MUTED]"* ]]; then
       title="''${title} muted"
     else
       title="''${title} ''${value}%"
