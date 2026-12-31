@@ -79,7 +79,12 @@ def main():
     parser.add_argument("--scale", type=float, default=0.35)
     parser.add_argument("--alpha", type=float, default=2 / 3)
     parser.add_argument("--linewidth", type=float, default=2 / 3)
-    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument(
+        "--seed",
+        type=lambda value: int(value, 0),
+        default=0,
+        help="Random seed; accepts decimal or 0x-prefixed values",
+    )
     args = parser.parse_args()
 
     colors = json.loads(args.colors)
