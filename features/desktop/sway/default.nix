@@ -76,25 +76,59 @@ in {
     # Home Manager user-level configuration
     home-manager.sharedModules = [
       {
-        # Mako notification daemon
-        services.mako = {
+        # Dunst notification daemon
+        services.dunst = {
           enable = true;
 
           settings = {
-            background-color = ui.colors.background;
-            text-color = ui.colors.foreground;
-            border-color = ui.colors.muted;
-            progress-color = "over ${ui.colors.focus}";
-            default-timeout = 5000;
+            global = {
+              origin = "top-right";
+              offset = "12x12";
+              width = 360;
+              padding = 12;
+              horizontal_padding = 12;
+              frame_width = 1;
+              frame_color = ui.colors.muted;
+              highlight = ui.colors.focus;
+              separator_color = "frame";
+
+              progress_bar = true;
+              progress_bar_min_width = 280;
+              progress_bar_max_width = 336;
+
+              font = "${ui.font.family} ${toString ui.font.size}";
+              markup = "full";
+              format = "<b>%s</b>\\n%b";
+              alignment = "left";
+              word_wrap = true;
+              stack_duplicates = true;
+              hide_duplicate_count = true;
+              show_indicators = false;
+              mouse_left_click = "close_current";
+              mouse_right_click = "close_all";
+            };
+
+            urgency_low = {
+              background = ui.colors.background;
+              foreground = ui.colors.foreground;
+              frame_color = ui.colors.muted;
+              timeout = 3;
+            };
+
+            urgency_normal = {
+              background = ui.colors.background;
+              foreground = ui.colors.foreground;
+              frame_color = ui.colors.focus;
+              timeout = 5;
+            };
+
+            urgency_critical = {
+              background = ui.colors.background;
+              foreground = ui.colors.foreground;
+              frame_color = ui.colors.error;
+              timeout = 0;
+            };
           };
-
-          extraConfig = ''
-            [urgency=high]
-            border-color=${ui.colors.error}
-
-            [urgency=normal]
-            border-color=${ui.colors.focus}
-          '';
         };
 
         # Brightnessctl for Screen brightness

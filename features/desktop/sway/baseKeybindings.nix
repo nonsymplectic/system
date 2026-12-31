@@ -1,7 +1,68 @@
 {
   config,
   pkgs,
-}: {
+}: let
+  audioNotify = pkgs.writeShellScript "sway-audio-notify" ''
+    set -euo pipefail
+
+    action="''${1:?missing audio action}"
+
+    case "$action" in
+      volume)
+        step="''${2:?missing volume step}"
+        device="@DEFAULT_AUDIO_SINK@"
+        title="Vol"
+        notification_id="volume-notify"
+        ${pkgs.wireplumber}/bin/wpctl set-volume "$device" "$step"
+        ;;
+      mute)
+        device="@DEFAULT_AUDIO_SINK@"
+        title="Vol"
+        notification_id="volume-notify"
+        ${pkgs.wireplumber}/bin/wpctl set-mute "$device" toggle
+        ;;
+      mic-mute)
+        device="@DEFAULT_AUDIO_SOURCE@"
+        title="Mic"
+        notification_id="microphone-notify"
+        ${pkgs.wireplumber}/bin/wpctl set-mute "$device" toggle
+        ;;
+      *)
+        echo "unknown audio action: $action" >&2
+        exit 2
+        ;;
+    esac
+
+    volume_output="$(${pkgs.wireplumber}/bin/wpctl get-volume "$device")"
+    value="$(printf '%s\n' "$volume_output" | ${pkgs.gawk}/bin/awk 'NR == 1 {print int($2 * 100)}')"
+
+    if printf '%s\n' "$volume_output" | ${pkgs.gawk}/bin/awk 'NR == 1 {exit ($3 == "[MUTED]" ? 0 : 1)}'; then
+      title="''${title} muted"
+    else
+      title="''${title} ''${value}%"
+    fi
+
+    ${pkgs.libnotify}/bin/notify-send \
+      -t 2000 \
+      -h "string:x-canonical-private-synchronous:$notification_id" \
+      -h "int:value:$value" \
+      "$title" \
+  '';
+
+  brightnessNotify = pkgs.writeShellScript "sway-brightness-notify" ''
+    set -euo pipefail
+
+    ${pkgs.brightnessctl}/bin/brightnessctl -c backlight set "''${1:?missing brightness step}"
+    value="$(${pkgs.brightnessctl}/bin/brightnessctl -m | ${pkgs.gawk}/bin/awk -F, 'NR == 1 {gsub(/%/, "", $4); print int($4)}')"
+
+    ${pkgs.libnotify}/bin/notify-send \
+      -t 2000 \
+      -h string:x-canonical-private-synchronous:brightness-notify \
+      -h "int:value:$value" \
+      "Brightness" \
+      "''${value}%"
+  '';
+in {
   # Launch / session
   "Mod4+Return" = "exec foot";
   "Mod4+d" = "exec fuzzel";
@@ -74,19 +135,15 @@
   # Resize mode
   "Mod4+r" = "mode resize";
 
-  # Volume controls
-
-  # large
-  "XF86AudioRaiseVolume" = "exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+ && notify-send -t 2000 -h string:x-canonical-private-synchronous:sys-notify -h int:value:$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print int($2*100)}') 'Volume' \"$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{if ($3 == \"[MUTED]\") print \"muted\"; else print int($2*100) \"%\"}')\"";
-  "XF86AudioLowerVolume" = "exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- && notify-send -t 2000 -h string:x-canonical-private-synchronous:sys-notify -h int:value:$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print int($2*100)}') 'Volume' \"$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{if ($3 == \"[MUTED]\") print \"muted\"; else print int($2*100) \"%\"}')\"";
-  # small
-  "Shift+XF86AudioRaiseVolume" = "exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%+ && notify-send -t 2000 -h string:x-canonical-private-synchronous:sys-notify -h int:value:$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print int($2*100)}') 'Volume' \"$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{if ($3 == \"[MUTED]\") print \"muted\"; else print int($2*100) \"%\"}')\"";
-  "Shift+XF86AudioLowerVolume" = "exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%- && notify-send -t 2000 -h string:x-canonical-private-synchronous:sys-notify -h int:value:$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print int($2*100)}') 'Volume' \"$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{if ($3 == \"[MUTED]\") print \"muted\"; else print int($2*100) \"%\"}')\"";
-
-  "XF86AudioMute" = "exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle && notify-send -t 2000 -h string:x-canonical-private-synchronous:sys-notify -h int:value:$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print int($2*100)}') 'Volume' \"$(wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{if ($3 == \"[MUTED]\") print \"muted\"; else print int($2*100) \"%\"}')\"";
-  "XF86AudioMicMute" = "exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle && notify-send -t 2000 -h string:x-canonical-private-synchronous:mic-notify -h int:value:$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | awk '{print int($2*100)}') 'Microphone' \"$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | awk '{if ($3 == \"[MUTED]\") print \"muted\"; else print int($2*100) \"%\"}')\"";
+  # Volume controls: 5% normally, 1% with Shift.
+  "XF86AudioRaiseVolume" = "exec ${audioNotify} volume 5%+";
+  "XF86AudioLowerVolume" = "exec ${audioNotify} volume 5%-";
+  "Shift+XF86AudioRaiseVolume" = "exec ${audioNotify} volume 1%+";
+  "Shift+XF86AudioLowerVolume" = "exec ${audioNotify} volume 1%-";
+  "XF86AudioMute" = "exec ${audioNotify} mute";
+  "XF86AudioMicMute" = "exec ${audioNotify} mic-mute";
 
   # Laptop Monitor controls
-  "XF86MonBrightnessUp" = "exec brightnessctl -c backlight set 5%+ && notify-send -t 2000 -h string:x-canonical-private-synchronous:brightness-notify -h int:value:$(brightnessctl -m | awk -k '{print int($4)}') 'Brightness' $(brightnessctl -m | awk -k '{print $4}')";
-  "XF86MonBrightnessDown" = "exec brightnessctl -c backlight set 5%- && notify-send -t 2000 -h string:x-canonical-private-synchronous:brightness-notify -h int:value:$(brightnessctl -m | awk -k '{print int($4)}') 'Brightness' $(brightnessctl -m | awk -k '{print $4}')";
+  "XF86MonBrightnessUp" = "exec ${brightnessNotify} 5%+";
+  "XF86MonBrightnessDown" = "exec ${brightnessNotify} 5%-";
 }

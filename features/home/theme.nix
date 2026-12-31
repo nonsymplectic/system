@@ -14,6 +14,7 @@ in {
 
     sway.enable = false;
     fuzzel.enable = false;
+    # Dunst is configured by the Sway feature; keep Catppuccin from enabling Mako.
     mako.enable = false;
     swaylock.enable = false;
     waybar.enable = false;

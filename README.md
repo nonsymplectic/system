@@ -338,7 +338,7 @@ Each desktop component (WM, bar, launcher, terminal) is a self-contained feature
 
 ### Desktop features
 
-* **sway.nix** – Window manager + swaylock + mako + session setup
+* **sway.nix** – Window manager + swaylock + dunst + session setup
   - Options: `enable`, `extraFlags`, `extraConfig`, `keybindings`
   - Includes: PAM setup, XDG portal, session packages
 
