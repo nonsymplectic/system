@@ -1,13 +1,15 @@
-{...}: {
+{my, ...}: let
+  theme = my.catppuccin;
+in {
   catppuccin = {
-    enable = true;
-    autoEnable = true;
-    flavor = "mocha";
-    accent = "blue";
+    enable = theme.enable;
+    autoEnable = theme.autoEnable;
+    flavor = theme.flavor;
+    accent = theme.color;
 
     cursors = {
       enable = false;
-      accent = "blue";
+      accent = theme.color;
     };
 
     sway.enable = false;
@@ -16,8 +18,6 @@
     swaylock.enable = false;
     waybar.enable = false;
     mpv.enable = false;
-
-    librewolf.force = true;
   };
 
   gtk = {

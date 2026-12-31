@@ -1,4 +1,5 @@
 {
+  config,
   pkgsUnstable,
   catppuccin,
   ...
@@ -26,6 +27,7 @@
     ../features/system/theme.nix
     # Desktop features
     ../features/desktop/sway
+    ../features/desktop/wallpaper.nix
     ../features/desktop/waybar.nix
     ../features/desktop/foot.nix
     ../features/desktop/wofi.nix
@@ -64,9 +66,10 @@
   home-manager.useGlobalPkgs = true;
   home-manager.useUserPackages = true;
 
-  # Only pass pkgsUnstable - UI tokens accessible via config.my.ui
+  # Pass resolved system tokens into Home Manager's separate module system.
   home-manager.extraSpecialArgs = {
     inherit pkgsUnstable;
+    my = config.my;
   };
 
   home-manager.sharedModules = [
@@ -82,6 +85,7 @@
 
   # Enable desktop features
   features.sway.enable = true;
+  features.wallpaper.enable = true;
   features.waybar.enable = true;
   features.foot.enable = true;
 

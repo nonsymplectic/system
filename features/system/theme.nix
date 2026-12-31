@@ -1,8 +1,10 @@
-{...}: {
+{config, ...}: let
+  theme = config.my.catppuccin;
+in {
   catppuccin = {
-    enable = true;
-    autoEnable = true;
-    flavor = "mocha";
-    accent = "blue";
+    enable = theme.enable;
+    autoEnable = theme.autoEnable;
+    flavor = theme.flavor;
+    accent = theme.color;
   };
 }

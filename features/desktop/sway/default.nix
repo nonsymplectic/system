@@ -24,9 +24,8 @@
     for_window [floating] floating disable
   '';
 
-  wallpaperPath = ../../../options/wallpapers/wall.png;
-  wallpaperSetting = ''
-    output * bg ${wallpaperPath} fill
+  wallpaperSetting = lib.optionalString config.features.wallpaper.enable ''
+    output * bg ${config.features.wallpaper.package}/wall.png fill
   '';
 
   hideCursor = ''
