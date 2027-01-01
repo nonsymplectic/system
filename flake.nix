@@ -1,5 +1,5 @@
 {
-  description = "Unified NixOS + Home Manager flake";
+  description = "Michał's NixOS flake";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
